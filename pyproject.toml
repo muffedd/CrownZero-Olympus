@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+testpaths = ["tests", "serve", "sim", "data", "contracts", "vision", "ml", "export", "audit", "ui"]
+python_files = ["test_*.py"]
+addopts = "-q -rs"
+filterwarnings = ["ignore::FutureWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["ui/dashboard/dist", "ui/dashboard/node_modules", "data/dataset_store", "runs"]
+
+[tool.ruff.lint]
+# Errors only: syntax errors, undefined names and unused imports or variables.
+select = ["E9", "F"]

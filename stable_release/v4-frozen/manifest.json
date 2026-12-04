@@ -1,0 +1,23 @@
+{
+  "tag": "v4-frozen",
+  "created_at_utc": "2026-12-04T19:02:42Z",
+  "git_sha": "e2c573a07c7ccf29a334e385c167427e939fe00b",
+  "git_branch": "chore/review-hardening",
+  "git_dirty": false,
+  "schema_version": "1.1.0",
+  "parameter_count": 1742593,
+  "parameter_cap": 10000000,
+  "parameter_verification": "build_model_strict",
+  "checkpoint_sha256": "7866e5513088e5eff2ad36e8adf252de384c413dce47bd79d300113c09318ae0",
+  "checkpoint_bytes": 7009953,
+  "config_sha256": "d132b5ecc06d3628997a71500314422f9fbe06ac88ae0dd348d4a8cb56de2f09",
+  "schema_sha256": "473f1a3394bd3cc9eb782f29ab3257ef91cdc5652cd239633127373862772f21",
+  "source_checkpoint": "runs/v2_frontier_init.pt",
+  "source_config": "ml/configs/ablation_4_league_final.yaml",
+  "files": [
+    "model.pt",
+    "config.yaml",
+    "state_schema.json",
+    "manifest.json"
+  ]
+}

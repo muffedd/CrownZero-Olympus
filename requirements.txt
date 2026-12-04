@@ -1,0 +1,13 @@
+# Python 3.12, CPU. Versions the tests pass with:
+#   uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt --index-strategy unsafe-best-match
+# vision/ also needs the adb and ffmpeg programs.
+--extra-index-url https://download.pytorch.org/whl/cpu
+gymnasium==1.4.0
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+Pillow==13.0.0
+pytest==9.2.0
+PyYAML==6.0.4
+royalesim==0.1.66
+torch==2.15.0+cpu
+websockets==17.4

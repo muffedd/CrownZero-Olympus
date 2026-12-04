@@ -1,0 +1,7 @@
+name,step,loss,reward,win_rate,mean_return,episodes
+Final Checkpoint,160,7.696230,-6.900207,0.0000,-6.9002,1
+Final Checkpoint,320,7.696230,2.281127,0.5000,-2.3095,2
+Final Checkpoint,411,7.696230,16.200655,0.6667,3.8605,3
+Final Checkpoint,539,7.696230,-17.436124,0.5000,-1.4636,4
+Final Checkpoint,689,7.696230,-18.238764,0.4000,-4.8187,5
+Final Checkpoint,849,7.696230,-3.130813,0.3333,-4.5374,6

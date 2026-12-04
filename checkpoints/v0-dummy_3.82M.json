@@ -1,0 +1,72 @@
+{
+  "file": "v0-dummy_3.82M.pt",
+  "tag": "v0-dummy",
+  "param_count": 3822567,
+  "torch_version": "2.15.0+cpu",
+  "export_method": "script",
+  "weights": "untrained random weights",
+  "seed": 0,
+  "git_commit": "4c6206149b29f13c2f41303c70d479ca6059d655",
+  "inputs": [
+    {
+      "name": "spatial",
+      "shape": [
+        "B",
+        56,
+        16,
+        12
+      ],
+      "dtype": "float32",
+      "note": "4 stacked frames x 14 channels, oldest frame first"
+    },
+    {
+      "name": "global_vec",
+      "shape": [
+        "B",
+        20
+      ],
+      "dtype": "float32"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "card_logits",
+      "shape": [
+        "B",
+        5
+      ]
+    },
+    {
+      "name": "zone_logits",
+      "shape": [
+        "B",
+        5,
+        96
+      ]
+    },
+    {
+      "name": "win_logit",
+      "shape": [
+        "B",
+        1
+      ]
+    },
+    {
+      "name": "enemy_elixir",
+      "shape": [
+        "B",
+        1
+      ]
+    }
+  ],
+  "output_type": "dict",
+  "enemy_elixir_units": "elixir, 0..10 (net output x 10)",
+  "card_index_convention": {
+    "0": "wait / no-op",
+    "1..4": "hand slots 0..3"
+  },
+  "mask_value": -1000000000.0,
+  "masks_applied_in_model": false,
+  "gru_state": "reset to zeros on every forward() call",
+  "loaded_forward_ms_batch1": 0.5143
+}

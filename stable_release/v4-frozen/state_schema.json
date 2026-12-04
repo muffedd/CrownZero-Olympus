@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PS-AI-02 Canonical Clash Royale State and Action Contract",
+  "version": "1.1.0",
+  "decision_hz": 2,
+  "frame_stack": 4,
+  "model_constraints": {
+    "max_parameters": 10000000,
+    "target_parameters": 3500000,
+    "pretrained_gameplay_policy_allowed": false,
+    "external_ai_api_allowed": false,
+    "cpu_inference_p95_ms_budget": 15
+  },
+  "deck_config": {
+    "deck_name": "classic_8_card_training_deck",
+    "cards": [
+      { "id": 0, "name": "knight", "cost": 3, "archetype": "ground_tank", "is_spell": false },
+      { "id": 1, "name": "archers", "cost": 3, "archetype": "ranged_dps", "is_spell": false },
+      { "id": 2, "name": "giant", "cost": 5, "archetype": "building_targeter", "is_spell": false },
+      { "id": 3, "name": "musketeer", "cost": 4, "archetype": "ranged_dps", "is_spell": false },
+      { "id": 4, "name": "valkyrie", "cost": 4, "archetype": "ground_tank", "is_spell": false },
+      { "id": 5, "name": "minions", "cost": 3, "archetype": "air_unit", "is_spell": false },
+      { "id": 6, "name": "fireball", "cost": 4, "archetype": "spell", "is_spell": true },
+      { "id": 7, "name": "arrows", "cost": 3, "archetype": "spell", "is_spell": true }
+    ],
+    "universal_archetypes": [
+      "ground_tank",
+      "swarm",
+      "ranged_dps",
+      "air_unit",
+      "building_targeter",
+      "building_or_spawner",
+      "spell"
+    ]
+  },
+  "observation_spec": {
+    "spatial_grid": {
+      "shape": [14, 16, 12],
+      "dtype": "float32",
+      "channels": [
+        "0: ally_ground_tank_hp_norm",
+        "1: ally_swarm_hp_norm",
+        "2: ally_ranged_dps_hp_norm",
+        "3: ally_air_unit_hp_norm",
+        "4: ally_building_targeter_hp_norm",
+        "5: ally_building_hp_norm",
+        "6: enemy_ground_tank_hp_norm",
+        "7: enemy_swarm_hp_norm",
+        "8: enemy_ranged_dps_hp_norm",
+        "9: enemy_air_unit_hp_norm",
+        "10: enemy_building_targeter_hp_norm",
+        "11: enemy_building_hp_norm",
+        "12: tower_hp_map_norm",
+        "13: valid_troop_placement_mask (1 only in grid rows 8..15, the bottom 4 tactical rows)"
+      ],
+      "spell_channel": "none: all 14 channels are in use and adding one would change the [14,16,12] shape"
+    },
+    "stacked_spatial_input_shape": [56, 16, 12],
+    "global_vector": {
+      "shape": [20],
+      "dtype": "float32",
+      "fields": [
+        "0: elixir_norm = elixir / 10 (0.0 to 1.0)",
+        "1: match_time_norm = elapsed match seconds / 180, capped at 1.0",
+        "2: double_elixir_flag (0.0 or 1.0)",
+        "3: overtime_flag (0.0 or 1.0)",
+        "4..7: hand_card_ids_slot_0_to_3 (int index 0..7, or -1 for an empty slot)",
+        "8..11: hand_card_costs_norm (cost / 10.0, 0.0 for an empty slot)",
+        "12: next_card_id (int index 0..7, or -1 when unreadable or not in the deck)",
+        "13: ally_left_tower_hp_norm",
+        "14: ally_right_tower_hp_norm",
+        "15: ally_king_tower_hp_norm",
+        "16: enemy_left_tower_hp_norm",
+        "17: enemy_right_tower_hp_norm",
+        "18: enemy_king_tower_hp_norm",
+        "19: elapsed_since_last_play_norm = seconds since last play / 10, capped at 1.0"
+      ]
+    }
+  },
+  "action_spec": {
+    "tactical_grid_shape": [8, 12],
+    "tactical_zones_total": 96,
+    "action_zone": {
+      "message_field": "action_zone_xy",
+      "order": "[row, col]",
+      "row_range": [0, 7],
+      "col_range": [0, 11],
+      "troop_rows": [4, 7],
+      "spell_rows": [0, 7],
+      "spatial_mapping": "tactical row r covers spatial rows 2r and 2r+1 (whole arena, 8x12 -> 16x12, columns 1:1); a tactical tile is legal only if both spatial cells are legal"
+    },
+    "head_1_card_choice": {
+      "choices": 5,
+      "mapping": ["0: wait_noop", "1: hand_slot_0", "2: hand_slot_1", "3: hand_slot_2", "4: hand_slot_3"],
+      "message_field": "action_card_slot (this head-1 index, 0..4)"
+    },
+    "head_2_spatial_zone": {
+      "choices": 96,
+      "conditioned_on": "chosen_card_embedding",
+      "mask_rule": "if card is not spell, mask logits to -1e9 where legal_tile_mask == 0 (troops only in rows 4..7); spells may target any of the 96 zones"
+    },
+    "legality_mask_rule": "mask card slot i to -1e9 whenever hand_card_cost[i] > current_elixir or slot i is empty; slot 0 (wait) is always legal"
+  },
+  "auxiliary_heads": {
+    "win_probability": { "range": [0.0, 1.0], "loss": "BCEWithLogitsLoss" },
+    "enemy_elixir_estimate": { "range": [0.0, 10.0], "loss": "MSELoss" }
+  },
+  "runtime_message_contract": {
+    "vision_to_policy": {
+      "schema_version": "1.1.0",
+      "timestamp_ms": 0,
+      "source": "usb_phone | local_sim",
+      "spatial_grid_b64": "float32[14,16,12]",
+      "global_vector": [0.0],
+      "legal_card_mask": [1, 1, 0, 1, 0],
+      "legal_tile_mask_b64": "uint8[8,12]"
+    },
+    "policy_to_executor_and_ui": {
+      "schema_version": "1.1.0",
+      "timestamp_ms": 0,
+      "action_card_slot": 0,
+      "action_zone_xy": [0, 0],
+      "_action_zone_xy": "holds [row, col], not [x, y]",
+      "heatmap_8x12": [[0.0]],
+      "top3_plays": [
+        { "card": "valkyrie", "zone": [4, 5], "prob": 0.72 }
+      ],
+      "win_prob": 0.54,
+      "est_enemy_elixir": 6.2,
+      "inference_ms": 4.8
+    }
+  }
+}

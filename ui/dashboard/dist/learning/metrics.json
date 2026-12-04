@@ -1,0 +1,92 @@
+{
+  "is_real_run": true,
+  "note": "Early fast run (2026-12-04) on the old simulator with the old 888,521-parameter net, 1 to 2 evaluation episodes per point. Not results for the current model.",
+  "mode": "fast",
+  "generated_at_utc": "2026-12-04T12:39:08Z",
+  "runs": [
+    {
+      "name": "Ablation 1 (Sparse MLP, old simulator)",
+      "loss": [
+        0.0304,
+        0.295,
+        6.0963,
+        0.4583
+      ],
+      "reward": [
+        -0.0558,
+        -0.063,
+        -15.0809,
+        -15.0809
+      ],
+      "win_rate": [
+        0.0,
+        0.0,
+        0.0,
+        0.5
+      ]
+    },
+    {
+      "name": "Ablation 2 (Masked CNN, old simulator)",
+      "loss": [
+        0.0463,
+        0.0149,
+        0.5502,
+        0.5977
+      ],
+      "reward": [
+        0.1447,
+        0.1043,
+        0.7745,
+        0.3523
+      ],
+      "win_rate": [
+        0.0,
+        0.0,
+        0.0,
+        0.5
+      ]
+    },
+    {
+      "name": "Ablation 3 (Domain Rand, old simulator)",
+      "loss": [
+        0.2317,
+        9.5704,
+        1.2427,
+        5.5668
+      ],
+      "reward": [
+        0.3348,
+        -15.7258,
+        -15.7258,
+        -1.4629
+      ],
+      "win_rate": [
+        0.0,
+        0.5,
+        0.5,
+        0.0
+      ]
+    },
+    {
+      "name": "Ablation 4 (League Final, old simulator)",
+      "loss": [
+        0.1766,
+        0.1725,
+        0.1707,
+        7.6962
+      ],
+      "reward": [
+        0.1998,
+        0.0224,
+        0.2799,
+        -10.4288
+      ],
+      "win_rate": [
+        0.0,
+        0.5,
+        0.5,
+        0.0
+      ]
+    }
+  ]
+}
