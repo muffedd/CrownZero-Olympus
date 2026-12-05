@@ -1,0 +1,78 @@
+/* ==========================================================================
+   OBSIDIAN — bespoke components · v0.2
+   Arena · Card · Elixir drop · Elixir bar
+   Everything here reads tokens only. No dots, tags, pills or helper chrome.
+   ========================================================================== */
+
+/* ---------- ARENA ---------------------------------------------------------
+   12 × 16 tiles. Enemy half on top, ours below. SVG viewBox 120 × 160 so one
+   tile = 10 units. The 8 × 12 heatmap sits on our half as a CSS grid.        */
+.cr-arena { position: relative; flex: none; aspect-ratio: var(--board-aspect); border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--arena-tile-a); box-shadow: inset 0 0 0 1px var(--border-default), var(--arena-vignette); }
+.cr-arena__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cr-unit { transition: transform var(--dur-tick) linear; }
+.cr-unit .hp { transition: width var(--dur-tick) var(--ease-data); }
+.cr-arena__svg--top { pointer-events: none; }
+.cr-arena__heat { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; display: grid;
+  grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(8, 1fr); filter: blur(var(--heat-blur)); opacity: var(--heat-opacity); }
+.cr-arena__heat i { margin: var(--heat-cell-inset); border-radius: var(--heat-cell-radius); transition: background var(--motion-heatmap-fade) var(--motion-heatmap-ease); }
+/* the played cell: crisp ring above the blurred field, glides tick to tick */
+.cr-arena__pick { position: absolute; width: calc(100% / 12); height: calc(50% / 8); left: calc(var(--c, 0) * 100% / 12); top: calc(50% + var(--r, 0) * 50% / 8);
+  border-radius: 4px; box-shadow: var(--glow-chosen); animation: kf-chosen var(--motion-chosen-pulse) var(--ease-decelerate) infinite;
+  transition: left var(--dur-slow) var(--ease-emphasized), top var(--dur-slow) var(--ease-emphasized); }
+
+/* ---------- ELIXIR DROP ---------------------------------------------------- */
+.cr-drop { position: relative; display: inline-grid; place-items: center; width: var(--drop-w, 26px); aspect-ratio: 162 / 195; flex: none;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+.cr-drop img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.cr-drop b { position: relative; margin-top: 14%; font: var(--fw-strong) calc(var(--drop-w, 26px) * 0.46)/1 var(--font-ui); color: #fff;
+  letter-spacing: -0.02em; font-feature-settings: var(--feat-numeric); text-shadow: 0 1px 2px rgba(60,10,80,0.55); }
+.cr-drop--lg { --drop-w: 34px; }
+
+/* ---------- CARD ----------------------------------------------------------
+   The card face is the real card art (rarity frame included). We only add the
+   elixir drop and state treatment — lift + glow follows the art's own alpha.   */
+.cr-card { position: relative; width: 100%; aspect-ratio: var(--card-aspect); display: block;
+  transition: transform var(--motion-card), opacity var(--dur-slow) var(--ease-standard), filter var(--dur-slow) var(--ease-standard); }
+.cr-card__img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5));
+  transition: filter var(--dur-slow) var(--ease-standard); user-select: none; -webkit-user-drag: none; }
+.cr-card .cr-drop { position: absolute; top: -5%; left: -5%; --drop-w: 26%; z-index: 2; }
+
+.cr-card[data-state="pick"] { transform: translateY(var(--card-lift)); z-index: 2; }
+.cr-card[data-state="pick"] .cr-card__img { filter: drop-shadow(0 0 1.5px var(--card-ring-pick)) drop-shadow(0 0 16px var(--side-ally-glow)) drop-shadow(0 14px 18px rgba(0,0,0,0.6)); }
+.cr-card[data-state="idle"] { opacity: var(--card-dim); }
+.cr-card[data-state="locked"] { opacity: var(--card-locked-opacity); filter: var(--card-locked-filter); }
+.cr-card[data-state="locked"] .cr-drop { filter: grayscale(1) brightness(0.9) drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+.cr-card[data-state="next"] { opacity: 0.85; }
+.cr-card[data-state="static"] { opacity: 1; }
+
+.cr-hand { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.cr-dock { display: flex; align-items: center; gap: var(--space-4); margin-top: auto; }
+.cr-next { width: 56px; flex: none; }
+
+/* ---------- ELIXIR BAR ----------------------------------------------------- */
+.cr-elixir { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.cr-elixir__track { flex: 1; display: flex; gap: var(--elixir-seg-gap); }
+.cr-elixir__track i { flex: 1; height: var(--elixir-seg-h); border-radius: var(--elixir-seg-radius); background: var(--elixir-track); position: relative; overflow: hidden; }
+.cr-elixir__track i::after { content: ""; position: absolute; inset: 0; width: calc(var(--f, 0) * 100%); background: var(--grad-elixir);
+  box-shadow: var(--glow-elixir); border-radius: inherit; transition: width var(--dur-tick) var(--ease-data); }
+.cr-elixir[data-low="true"] .cr-elixir__track i::after { background: linear-gradient(90deg, var(--magenta-600), var(--magenta-500)); }
+
+/* ---------- CLEAN-UP OVERRIDES (no lines, no pills, no tags) --------------- */
+.tb { border-bottom: 0; }
+.bar::after { display: none; }
+.plays { gap: 2px; }
+.play { grid-template-columns: 1fr auto auto; padding: 11px 12px; background: linear-gradient(90deg, rgba(133,118,255,0.10) calc(var(--p, 0) * 1%), transparent 0); }
+.play:hover { background: linear-gradient(90deg, rgba(133,118,255,0.14) calc(var(--p, 0) * 1%), var(--bg-hover) 0); }
+.play + .play { margin-top: 0; }
+.play .nm span { margin-left: 10px; }
+
+/* ---------- SHOWCASE ------------------------------------------------------- */
+.comp-grid { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: stretch; }
+.comp-arena { display: grid; place-items: center; padding: var(--space-6); }
+.comp-arena .cr-arena { height: 520px; }
+.comp-col { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.comp-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); padding-top: var(--space-4); }
+.comp-cards figure { margin: 0; } .comp-cards figcaption { margin-top: var(--space-3); text-align: center; color: var(--text-quiet); font: var(--fw-data) var(--fs-caption)/1 var(--font-data); }
+.comp-elix { display: flex; flex-direction: column; gap: var(--space-5); }
+@media (max-width: 1100px) { .comp-grid { grid-template-columns: 1fr; } .comp-cards { grid-template-columns: repeat(2, 1fr); } }

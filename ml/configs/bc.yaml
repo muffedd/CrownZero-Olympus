@@ -1,0 +1,35 @@
+# Behavioral-cloning warm-start config (ml/train_bc.py).
+# Switch to real data: set synthetic: false and point data_dir at a folder of
+# .npz matches in the docs/DATA_FORMAT.md layout.
+model_config: ml/configs/base.yaml
+
+data_dir: data/synthetic
+synthetic: true            # generate fake matches into data_dir if it has none
+synthetic_matches: 48
+synthetic_T: 240           # frames per synthetic match (2 Hz x 2 min)
+
+epochs: 12
+batch_size: 64
+lr: 0.0003
+weight_decay: 0.0001
+grad_clip: 1.0
+val_split: 0.2             # fraction of MATCHES (not frames) held out
+seed: 0
+
+loss_weights:
+  card: 1.0
+  zone: 1.0
+  win: 0.25
+  elixir: 0.1
+class_balance: true        # inverse-frequency card-class weights from the train split
+
+wandb:
+  enabled: false
+  project: DL-Model
+  entity: Olympus
+  mode: offline
+
+ablation: 0
+name: bc_synth
+run_name: "ablation{N}_{name}_seed{S}"
+out_dir: runs/

@@ -1,0 +1,10 @@
+{
+  "samples": 5869,
+  "episodes": 28,
+  "card_top1_agreement": 0.9913102984428406,
+  "zone_top1_agreement": 0.9183847308158875,
+  "kl_card": 0.005105450749397278,
+  "kl_zone": 0.03554705157876015,
+  "mean_abs_win_prob_shift": 0.3953164219856262,
+  "calibrated_sha256": "57762a6431aaa30eac8e558e48deb38deddc44062a3d19c2cbd78035d66c6e22"
+}

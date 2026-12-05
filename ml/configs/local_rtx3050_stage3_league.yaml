@@ -1,0 +1,70 @@
+# Stage 3 Multi-Agent League Self-Play on RTX 3050 + C-accelerated league_env
+# Warm-starts from runs/local_rtx3050_sim2real/best.pt and jumps straight into
+# Stage 3 PFSP + Main Exploiters + Latest Frozen Self + Dactyl Domain Randomization.
+
+run_name: "local_rtx3050_stage3_league"
+variant: "final"
+frame_stack: 4
+seed: 2026
+
+use_rust_vec_env: false
+num_envs: 24
+num_workers: 12
+rollout_steps: 128
+total_steps: 120000
+ppo_epochs: 2
+minibatch_size: 512
+lr: 0.00008
+gamma: 0.995
+dual_gamma: true
+gamma_short: 0.95
+gamma_long: 0.995
+adv_short_weight: 0.35
+gae_lambda: 0.95
+clip_eps: 0.2
+clip_eps_high: 0.28
+policy_loss_type: "cispo"
+value_coef: 0.5
+entropy_coef: 0.01
+max_grad_norm: 0.5
+use_reward_scaling: true
+repo_coef: 0.02
+aux_belief_coef: 0.15
+magnet_mode: "immd"
+magnet_reset_interval: 15
+magnet_kl_coef: 0.04
+magnet_tau: 0.005
+oomd_coef: 0.5
+use_prefix_adv: true
+use_compile: false
+use_bf16: true
+l2_init_coef: 0.0001
+use_mirror_aug: true
+mirror_coef: 0.30
+kickstart_coef: 0.0
+kickstart_anneal_frac: 0.0
+critic_warmup_updates: 0
+
+use_legal_masks: true
+use_domain_rand: true
+use_aux_heads: true
+use_league: true
+aux_win_coef: 0.25
+aux_elixir_coef: 0.05
+
+stage1_steps: 0
+stage2_steps: 0
+stage1_win_threshold: 0.0
+stage2_win_threshold: 0.0
+eval_every_updates: 10
+eval_episodes: 12
+
+reward_config:
+  princess_damage_weight: 2.0
+  king_damage_weight: 3.0
+  defense_weight: 2.0
+  crown_reward: 1.5
+  win_reward: 5.0
+  elixir_trade_weight: 0.08
+  elixir_leak_penalty: 0.03
+  time_penalty: 0.0

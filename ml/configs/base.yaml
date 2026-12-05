@@ -1,0 +1,17 @@
+# Slice 1 base config for SpatialPolicyNet (blank weights, CPU).
+# Shapes follow contracts/state_schema.json (4-frame stack x 14 ch = 56).
+model:
+  spatial_channels: 56
+  height: 16
+  width: 12
+  global_dim: 20
+  num_cards: 5            # index 0 = wait/no-op, 1..4 = hand slots 0..3 (contract order)
+  num_zones: 96           # 8 x 12 tactical grid
+  conv_channels: [64, 64, 64]
+  hidden: 256
+  global_proj: 64
+  zone_head: per_card     # zone_logits shape [B, 5, 96]
+
+seeds: [0, 1, 2]
+param_cap: 10000000
+param_target_max: 4000000

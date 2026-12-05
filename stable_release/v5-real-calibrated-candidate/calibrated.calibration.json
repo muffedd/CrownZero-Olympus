@@ -1,0 +1,11 @@
+{
+  "input_checkpoint": "stable_release\\v4-frozen\\model.pt",
+  "output_checkpoint": "runs\\real_finetune_20261205\\calibrated.pt",
+  "samples": 5869,
+  "mode": "self_distillation_calibration",
+  "mirror_aug": true,
+  "residual_adapter": false,
+  "epochs": 8,
+  "start_loss": 0.15563478660972221,
+  "end_loss": 0.12442800860204127
+}

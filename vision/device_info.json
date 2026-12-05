@@ -1,0 +1,9 @@
+{
+ "model": "V2338",
+ "manufacturer": "vivo",
+ "android": "16",
+ "sdk": "36",
+ "wm_size": "Physical size: 1080x2408",
+ "wm_density": "Physical density: 440\nOverride density: 396",
+ "cr_installed": true
+}

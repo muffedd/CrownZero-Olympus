@@ -1,0 +1,72 @@
+# Sim-to-Real Phone-Hardened RL on RTX 3050 (6 GB) + 12-core Rust Vectorized Sim
+# Warm-starts from stable_release/v4-frozen/model.pt (7.93M steps).
+# Fixes right-bridge collapse and phone vision gap via 50% env lane mirroring,
+# 20%-55% phone-matched troop dropout, stronger mirror KL (0.30), higher defense weight,
+# and higher entropy to explore both lanes.
+
+run_name: "local_rtx3050_sim2real"
+variant: "final"
+frame_stack: 4
+seed: 2026
+
+use_rust_vec_env: true
+num_envs: 64
+num_workers: 12
+rollout_steps: 128
+total_steps: 4000000
+ppo_epochs: 2
+minibatch_size: 1024
+lr: 0.00012
+gamma: 0.995
+dual_gamma: true
+gamma_short: 0.95
+gamma_long: 0.995
+adv_short_weight: 0.35
+gae_lambda: 0.95
+clip_eps: 0.2
+clip_eps_high: 0.28
+policy_loss_type: "cispo"
+value_coef: 0.5
+entropy_coef: 0.012
+max_grad_norm: 0.5
+use_reward_scaling: true
+repo_coef: 0.02
+aux_belief_coef: 0.15
+magnet_mode: "immd"
+magnet_reset_interval: 20
+magnet_kl_coef: 0.03
+magnet_tau: 0.005
+oomd_coef: 0.5
+use_prefix_adv: true
+use_compile: false
+use_bf16: true
+l2_init_coef: 0.0001
+use_mirror_aug: true
+mirror_coef: 0.30
+kickstart_coef: 0.0
+kickstart_anneal_frac: 0.0
+critic_warmup_updates: 0
+
+use_legal_masks: true
+use_domain_rand: true
+use_aux_heads: true
+use_league: false
+aux_win_coef: 0.25
+aux_elixir_coef: 0.05
+
+stage1_steps: 0
+stage2_steps: 4000000
+stage1_win_threshold: 0.0
+stage2_win_threshold: 0.90
+eval_every_updates: 25
+eval_episodes: 16
+
+reward_config:
+  princess_damage_weight: 2.0
+  king_damage_weight: 3.0
+  defense_weight: 2.0
+  crown_reward: 1.5
+  win_reward: 5.0
+  elixir_trade_weight: 0.08
+  elixir_leak_penalty: 0.03
+  time_penalty: 0.0

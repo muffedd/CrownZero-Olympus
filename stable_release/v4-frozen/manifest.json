@@ -1,0 +1,23 @@
+{
+  "tag": "v4-frozen",
+  "created_at_utc": "2026-12-05T02:06:59Z",
+  "git_sha": "f78580bedcc3b1dff8b46e65a4a03801bd8f793d",
+  "git_branch": "feat/frontier-turbo",
+  "git_dirty": true,
+  "schema_version": "1.1.0",
+  "parameter_count": 1742593,
+  "parameter_cap": 10000000,
+  "parameter_verification": "build_model_strict",
+  "checkpoint_sha256": "68ad8d64b625ec6ac2e51b79f15f912dbbed8008886759bc44126e164ef6f9ae",
+  "checkpoint_bytes": 7009879,
+  "config_sha256": "59aeaaf52db07a66348cee6744361669b458b9b9201b18131b27fe4585817d5a",
+  "schema_sha256": "4be4bf3fe54fb5ce6a86feba53317c8728dd1cfd95902d745f7dc5e0241b15b4",
+  "source_checkpoint": "runs/local_rtx3050_rust_stage2/best.pt",
+  "source_config": "ml/configs/local_rtx3050_rust_stage2.yaml",
+  "files": [
+    "model.pt",
+    "config.yaml",
+    "state_schema.json",
+    "manifest.json"
+  ]
+}

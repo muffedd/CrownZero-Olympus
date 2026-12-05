@@ -1,0 +1,513 @@
+/* ==========================================================================
+   OBSIDIAN — Clash AI Live Battle Dashboard design tokens · v0.2 (DRAFT)
+   --------------------------------------------------------------------------
+   Intent     A calm, instrument-grade surface. Colour is rationed: one brand
+              hue (violet), one signal hue per meaning. Hierarchy comes from
+              size, tracking, luminance and elevation — never from decoration.
+   Sources    Walbox dashboard (surfaces, palette, radii, numerals)
+              Test-runner clip (LED ticks, mono data, stipple, blur-crossfade)
+   Offline    Fonts are bundled in ./fonts (Inter = SIL OFL, Roboto Mono =
+              Apache-2.0). No CDN, no @import, no remote requests.
+   Clock      Agent decides at 2 Hz → 500 ms. Data motion glides across exactly
+              one tick; chrome motion stays under 360 ms.
+   ========================================================================== */
+
+/* ---------- 0. FONTS (bundled) -------------------------------------------
+   Inter static weights available in the library: 200, 300, 700, 800.
+   Browsers snap 400→300, 500→300, 600→700; the weight tokens below name the
+   real files so nothing is ever faux-synthesised.                          */
+@font-face { font-family: "Inter"; font-weight: 200; font-style: normal; font-display: block;
+  src: url("fonts/Inter-ExtraLight.woff") format("woff"), local("Inter ExtraLight"), local("Inter-ExtraLight"); }
+@font-face { font-family: "Inter"; font-weight: 300; font-style: normal; font-display: block;
+  src: url("fonts/Inter-Light.woff") format("woff"), local("Inter Light"), local("Inter-Light"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-style: normal; font-display: block;
+  src: url("fonts/Inter-Bold.woff") format("woff"), local("Inter Bold"), local("Inter-Bold"); }
+@font-face { font-family: "Inter"; font-weight: 800; font-style: normal; font-display: block;
+  src: url("fonts/Inter-ExtraBold.woff") format("woff"), local("Inter ExtraBold"), local("Inter-ExtraBold"); }
+@font-face { font-family: "Roboto Mono"; font-weight: 400; font-style: normal; font-display: block;
+  src: url("fonts/RobotoMono-Regular.woff") format("woff"), local("Roboto Mono"), local("RobotoMono-Regular"); }
+@font-face { font-family: "Roboto Mono"; font-weight: 500; font-style: normal; font-display: block;
+  src: url("fonts/RobotoMono-Medium.woff") format("woff"), local("Roboto Mono Medium"), local("RobotoMono-Medium"); }
+
+:root {
+  color-scheme: dark;
+
+  /* ======================================================================
+     1. PRIMITIVE COLOUR
+     ====================================================================== */
+  /* 1a. Ink — cool-tinted neutrals (L* spaced for even steps on dark) */
+  --ink-0:    #000000;
+  --ink-50:   #070709;
+  --ink-100:  #0a0a0d;
+  --ink-150:  #0e0e11;
+  --ink-200:  #121216;
+  --ink-250:  #17171b;
+  --ink-300:  #1d1d22;
+  --ink-400:  #2a2a31;
+  --ink-500:  #3b3b44;
+  --ink-600:  #54545f;
+  --ink-700:  #6f6f7c;
+  --ink-800:  #9393a0;
+  --ink-900:  #b9b9c1;
+  --ink-950:  #e4e4e8;
+  --ink-1000: #f7f7f8;
+
+  /* 1b. Alpha ramps — for borders, washes, overlays */
+  --white-a-02: rgba(255,255,255,0.02);
+  --white-a-04: rgba(255,255,255,0.04);
+  --white-a-06: rgba(255,255,255,0.06);
+  --white-a-08: rgba(255,255,255,0.08);
+  --white-a-12: rgba(255,255,255,0.12);
+  --white-a-16: rgba(255,255,255,0.16);
+  --white-a-24: rgba(255,255,255,0.24);
+  --white-a-40: rgba(255,255,255,0.40);
+  --white-a-60: rgba(255,255,255,0.60);
+  --white-a-80: rgba(255,255,255,0.80);
+  --black-a-20: rgba(0,0,0,0.20);
+  --black-a-40: rgba(0,0,0,0.40);
+  --black-a-60: rgba(0,0,0,0.60);
+  --black-a-80: rgba(0,0,0,0.80);
+
+  /* 1c. Hues — 500 is the brand value */
+  --violet-200: #dcd8ff;
+  --violet-300: #c0b8ff;
+  --violet-400: #a396ff;
+  --violet-500: #8576ff;
+  --violet-600: #6a5be6;
+  --violet-700: #4f43b8;
+  --violet-800: #372f85;
+  --violet-900: #211c4d;
+  --violet-950: #12102b;
+
+  --mint-300:  #9ff5d2;
+  --mint-400:  #72efba;
+  --mint-500:  #49e8ac;
+  --mint-600:  #2bb585;
+  --mint-900:  #0f3a2b;
+
+  --coral-300: #ffb0a7;
+  --coral-400: #ff8a7e;
+  --coral-500: #ff6f61;
+  --coral-600: #e04b3d;
+  --coral-900: #3d1713;
+
+  --magenta-300: #ecaaff;
+  --magenta-400: #e48cff;
+  --magenta-500: #d86cf5;
+  --magenta-600: #ab49cb;
+  --magenta-900: #3a1747;
+
+  --gold-400:  #fff07a;
+  --gold-500:  #ffe14d;
+  --gold-600:  #cdb42f;
+
+  --neon-400:  #6bff8a;       /* LED tick green */
+  --neon-500:  #34ff6a;
+  --neon-dim:  #1f6b34;       /* settled ticks */
+  --red-500:   #ff3d3d;       /* failure ticks / event markers */
+  --sky-500:   #5eb0ff;       /* info, river */
+
+  /* ======================================================================
+     2. SEMANTIC COLOUR
+     ====================================================================== */
+  /* 2a. Surfaces — each hierarchy level owns one */
+  --bg-app:        var(--ink-50);
+  --bg-chrome:     var(--ink-100);       /* toolbar, sidebar */
+  --bg-level-1:    var(--ink-200);       /* HERO  — the arena board */
+  --bg-level-2:    var(--ink-150);       /* PRIMARY — win probability */
+  --bg-level-3:    var(--ink-150);       /* SECONDARY — elixir, plays */
+  --bg-level-4:    transparent;          /* TERTIARY — meta, captions */
+  --bg-inset:      var(--ink-100);       /* wells, tracks inside cards */
+  --bg-raised:     var(--ink-250);       /* popovers, chips, tooltips */
+  --bg-hover:      var(--white-a-04);
+  --bg-active:     var(--white-a-06);
+  --bg-pressed:    var(--white-a-08);
+  --bg-scrim:      var(--black-a-60);
+  --bg-selection:  rgba(133,118,255,0.35);
+
+  /* 2b. Text — five steps, all ≥ 4.5:1 on --bg-app except disabled */
+  --text-strong:    var(--ink-1000);
+  --text-primary:   var(--ink-950);
+  --text-secondary: var(--ink-900);
+  --text-tertiary:  var(--ink-800);
+  --text-quiet:     var(--ink-700);
+  --text-disabled:  var(--ink-600);
+  --text-inverse:   var(--ink-50);
+  --text-link:      var(--violet-300);
+  --text-positive:  var(--mint-400);
+  --text-negative:  var(--coral-400);
+  --text-warning:   var(--gold-500);
+
+  /* 2c. Borders */
+  --border-hairline: var(--white-a-04);
+  --border-subtle:   var(--white-a-06);
+  --border-default:  var(--white-a-08);
+  --border-strong:   var(--white-a-16);
+  --border-focus:    var(--violet-400);
+
+  /* 2d. Game roles */
+  --side-ally:        var(--violet-500);
+  --side-ally-hi:     var(--violet-300);
+  --side-ally-soft:   rgba(133,118,255,0.14);
+  --side-ally-glow:   rgba(133,118,255,0.42);
+  --side-enemy:       var(--coral-500);
+  --side-enemy-hi:    var(--coral-300);
+  --side-enemy-soft:  rgba(255,111,97,0.13);
+  --side-enemy-glow:  rgba(255,111,97,0.40);
+  --win:              var(--mint-500);
+  --win-soft:         rgba(73,232,172,0.13);
+  --win-glow:         rgba(73,232,172,0.38);
+  --loss:             var(--coral-500);
+  --loss-soft:        rgba(255,111,97,0.13);
+  --elixir:           var(--magenta-500);
+  --elixir-hi:        var(--magenta-300);
+  --elixir-soft:      rgba(216,108,245,0.15);
+  --elixir-glow:      rgba(216,108,245,0.46);
+  --live:             var(--neon-500);
+  --warn:             var(--gold-500);
+  --info:             var(--sky-500);
+  --status-ok:        var(--mint-500);
+  --status-warn:      var(--gold-500);
+  --status-error:     var(--coral-500);
+  --status-idle:      var(--ink-600);
+
+  /* ======================================================================
+     3. DATA VISUALISATION
+     ====================================================================== */
+  --series-1: var(--violet-500);
+  --series-2: var(--mint-500);
+  --series-3: var(--gold-500);
+  --series-4: var(--coral-500);
+  --series-5: var(--magenta-500);
+  --series-6: var(--ink-600);
+
+  /* Placement heatmap — cold → hot. Stop 0 is fully transparent. */
+  --heat-0: rgba(133,118,255,0);
+  --heat-1: rgba(106,91,230,0.26);
+  --heat-2: rgba(133,118,255,0.46);
+  --heat-3: rgba(114,239,186,0.58);
+  --heat-4: rgba(255,225,77,0.74);
+  --heat-5: rgba(255,255,255,0.92);
+  --heat-gradient: linear-gradient(90deg, var(--heat-0), var(--heat-1), var(--heat-2), var(--heat-3), var(--heat-4), var(--heat-5));
+  --heat-chosen-ring: var(--ink-1000);
+  --heat-chosen-glow: rgba(255,255,255,0.55);
+
+  /* LED tick meter */
+  --tick-off:     var(--ink-400);
+  --tick-on:      var(--neon-400);
+  --tick-settled: var(--neon-dim);
+  --tick-fail:    var(--red-500);
+  --tick-cursor:  var(--ink-950);
+  --tick-w: 3px;  --tick-gap: 2px;  --tick-h: 16px;  --tick-radius: 1px;
+
+  /* Sparkline + stipple */
+  --spark-line:       var(--ink-1000);
+  --spark-line-width: 1.5px;
+  --spark-dot:        var(--ink-1000);
+  --spark-dot-size:   6px;
+  --spark-marker:     var(--red-500);
+  --stipple-color:    rgba(255,255,255,0.16);
+  --stipple-size:     3px;
+  --stipple-image:    radial-gradient(var(--stipple-color) 0.8px, transparent 0.9px);
+
+  /* Arena board — 12 cols × 16 rows, our half = bottom 8 */
+  --board-bg:        #08090d;
+  --board-cell-line: rgba(255,255,255,0.045);
+  --board-river:     rgba(94,176,255,0.14);
+  --board-bridge:    rgba(255,255,255,0.09);
+  --board-tower-ally:  var(--violet-500);
+  --board-tower-enemy: var(--coral-500);
+  --board-cols: 12;  --board-rows: 16;  --heat-rows: 8;  --board-aspect: 12 / 16;
+
+  /* ======================================================================
+     4. GRADIENTS & MATERIAL
+     ====================================================================== */
+  --grad-sheen:       linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0) 42%);
+  --grad-sheen-hero:  linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 38%);
+  --grad-border:      linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04) 40%, rgba(255,255,255,0.02));
+  --grad-border-hero: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.05) 36%, rgba(133,118,255,0.14));
+  --grad-brand:       linear-gradient(135deg, var(--violet-500), var(--magenta-500));
+  --grad-win:         linear-gradient(90deg, var(--violet-600), var(--violet-400));
+  --grad-ally-bar:    linear-gradient(90deg, var(--violet-700), var(--violet-500) 60%, var(--violet-300));
+  --grad-enemy-bar:   linear-gradient(90deg, var(--coral-600), var(--coral-500));
+  --grad-elixir:      linear-gradient(90deg, var(--magenta-600), var(--magenta-400));
+  --grad-ambient-ally: radial-gradient(60% 60% at 50% 0%, rgba(133,118,255,0.20), transparent 70%);
+  --grad-ambient-win:  radial-gradient(50% 70% at 0% 0%, rgba(73,232,172,0.12), transparent 70%);
+  --grad-fade-down:   linear-gradient(180deg, #000 0%, transparent 100%);
+  --grad-fade-right:  linear-gradient(90deg, #000 60%, transparent 100%);
+
+  /* Film grain — inline SVG, no request */
+  --noise-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --noise-opacity: 0.035;
+
+  /* Glass */
+  --glass-bg:     rgba(14,14,17,0.62);
+  --glass-border: var(--white-a-08);
+  --glass-blur:   18px;
+
+  /* ======================================================================
+     5. TYPOGRAPHY
+     ====================================================================== */
+  --font-ui:   "Inter", "Helvetica Neue", Helvetica, "Segoe UI", system-ui, sans-serif;
+  --font-data: "Roboto Mono", "Cascadia Mono", ui-monospace, Consolas, monospace;
+
+  /* real files → weight tokens */
+  --fw-display: 200;     /* hero numerals */
+  --fw-light:   300;     /* body, reading text */
+  --fw-strong:  700;     /* labels, emphasis */
+  --fw-heavy:   800;     /* rare — brand moments */
+  --fw-data:    400;     /* mono regular */
+  --fw-data-strong: 500; /* mono medium */
+
+  /* size scale — 1.25 major third with optical anchors */
+  --fs-micro:    10px;
+  --fs-overline: 11px;
+  --fs-caption:  12px;
+  --fs-small:    13px;
+  --fs-body:     15px;
+  --fs-lead:     18px;
+  --fs-title:    24px;
+  --fs-h2:       32px;
+  --fs-h1:       48px;
+  --fs-display:  72px;
+  --fs-mega:     120px;
+  --fs-hero:     176px;
+
+  /* line height */
+  --lh-none: 1;  --lh-tight: 1.08;  --lh-snug: 1.25;  --lh-normal: 1.5;  --lh-loose: 1.7;
+
+  /* CUSTOM LETTER-SPACING — optical tracking, tighter as size grows */
+  --ls-overline: 0.16em;     /* 10–11px ALL CAPS */
+  --ls-caption:  0.01em;     /* 12px */
+  --ls-small:    0;          /* 13px */
+  --ls-body:    -0.006em;    /* 15px */
+  --ls-lead:    -0.012em;    /* 18px */
+  --ls-title:   -0.022em;    /* 24px */
+  --ls-h2:      -0.032em;    /* 32px */
+  --ls-h1:      -0.042em;    /* 48px */
+  --ls-display: -0.052em;    /* 72px */
+  --ls-mega:    -0.060em;    /* 120px */
+  --ls-hero:    -0.066em;    /* 176px */
+  --ls-data:    -0.02em;     /* mono — pulls the wide monospace together */
+  --ls-data-caps: 0.06em;
+
+  /* OpenType features */
+  --feat-ui:      "calt" 1, "ccmp" 1, "kern" 1;
+  --feat-numeric: "tnum" 1, "zero" 1, "ss01" 1, "kern" 1;   /* tabular, slashed zero, open digits */
+  --feat-caps:    "case" 1, "cpsp" 1, "kern" 1;             /* caps-aware punctuation + spacing */
+
+  /* Composed roles: size / line / tracking / weight in one place */
+  --role-hero-size: var(--fs-hero);       --role-hero-lh: var(--lh-none);   --role-hero-ls: var(--ls-hero);    --role-hero-fw: var(--fw-display);
+  --role-metric-size: var(--fs-display);  --role-metric-lh: var(--lh-none); --role-metric-ls: var(--ls-display);--role-metric-fw: var(--fw-display);
+  --role-title-size: var(--fs-title);     --role-title-lh: var(--lh-snug);  --role-title-ls: var(--ls-title);  --role-title-fw: var(--fw-light);
+  --role-body-size: var(--fs-body);       --role-body-lh: var(--lh-normal); --role-body-ls: var(--ls-body);    --role-body-fw: var(--fw-light);
+  --role-label-size: var(--fs-small);     --role-label-lh: var(--lh-snug);  --role-label-ls: var(--ls-small);  --role-label-fw: var(--fw-strong);
+  --role-overline-size: var(--fs-overline);--role-overline-lh: var(--lh-snug);--role-overline-ls: var(--ls-overline);--role-overline-fw: var(--fw-strong);
+  --role-data-size: var(--fs-small);      --role-data-lh: var(--lh-snug);   --role-data-ls: var(--ls-data);    --role-data-fw: var(--fw-data);
+
+  /* ======================================================================
+     6. SPACE · RADIUS · STROKE
+     ====================================================================== */
+  --space-px: 1px;
+  --space-0: 0;     --space-0-5: 2px;  --space-1: 4px;   --space-1-5: 6px;
+  --space-2: 8px;   --space-3: 12px;   --space-4: 16px;  --space-5: 20px;
+  --space-6: 24px;  --space-8: 32px;   --space-10: 40px; --space-12: 48px;
+  --space-16: 64px; --space-20: 80px;  --space-24: 96px; --space-32: 128px;
+
+  --radius-none: 0;     --radius-xs: 4px;   --radius-sm: 8px;   --radius-md: 12px;
+  --radius-lg: 16px;    --radius-xl: 20px;  --radius-2xl: 28px; --radius-3xl: 36px;
+  --radius-pill: 999px; --radius-tick: var(--tick-radius);
+  /* Concentric rule: inner radius = outer radius − padding */
+  --radius-card: var(--radius-xl);
+  --radius-card-hero: var(--radius-2xl);
+  --radius-control: var(--radius-pill);
+
+  --bw-hairline: 1px;  --bw-thick: 2px;  --stroke-chart: 1.5px;  --stroke-icon: 1.5px;
+  --ring-focus: 0 0 0 2px var(--bg-app), 0 0 0 4px var(--border-focus);
+
+  /* ======================================================================
+     7. ELEVATION — layered, top-lit
+     ====================================================================== */
+  --edge-top: inset 0 1px 0 rgba(255,255,255,0.06);
+  --edge-top-hero: inset 0 1px 0 rgba(255,255,255,0.10);
+  --shadow-e0: none;
+  --shadow-e1: var(--edge-top), 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-e2: var(--edge-top), 0 1px 2px rgba(0,0,0,0.45), 0 6px 14px rgba(0,0,0,0.35);
+  --shadow-e3: var(--edge-top), 0 2px 4px rgba(0,0,0,0.4), 0 12px 28px rgba(0,0,0,0.5);
+  --shadow-e4: var(--edge-top), 0 4px 8px rgba(0,0,0,0.4), 0 24px 56px rgba(0,0,0,0.6);
+  --shadow-e5: var(--edge-top-hero), 0 8px 16px rgba(0,0,0,0.45), 0 40px 96px rgba(0,0,0,0.7);
+  --shadow-hero: var(--edge-top-hero), 0 0 0 1px rgba(255,255,255,0.03), 0 20px 60px rgba(0,0,0,0.65), 0 0 120px rgba(133,118,255,0.07);
+
+  --glow-ally:   0 0 18px var(--side-ally-glow);
+  --glow-enemy:  0 0 18px var(--side-enemy-glow);
+  --glow-win:    0 0 16px var(--win-glow);
+  --glow-elixir: 0 0 16px var(--elixir-glow);
+  --glow-tick:   0 0 6px rgba(52,255,106,0.55);
+  --glow-dot:    0 0 10px rgba(255,255,255,0.75);
+  --glow-chosen: 0 0 0 1px var(--heat-chosen-ring), 0 0 18px var(--heat-chosen-glow);
+
+  --blur-xs: 2px; --blur-sm: 4px; --blur-md: 12px; --blur-lg: 24px; --blur-xl: 48px;
+  --blur-text: 3px;
+  --opacity-dim: 0.38;  --opacity-settled: 0.55;  --opacity-disabled: 0.4;
+  --opacity-board-overlay: 0.9;  --opacity-ghost: 0.12;
+
+  /* ======================================================================
+     8. LAYOUT — golden-ratio shell, 4 hierarchy levels
+     ====================================================================== */
+  --toolbar-h: 64px;
+  --page-pad: var(--space-6);
+  --pane-gap: var(--space-4);
+  --split-left: 1.618fr;       /* HERO: live board   */
+  --split-right: 1fr;          /* decision stack      */
+  --stage-max-w: 1680px;
+  --stage-min-w: 1100px;
+  --card-pad-hero: var(--space-6);
+  --card-pad: var(--space-5);
+  --card-pad-sm: var(--space-4);
+  --control-h-sm: 28px;  --control-h-md: 36px;  --control-h-lg: 44px;
+  --icon-xs: 12px; --icon-sm: 14px; --icon-md: 16px; --icon-lg: 20px; --icon-xl: 24px;
+  --bar-h: 8px;  --bar-h-lg: 14px;
+  --gauge-size: 148px;  --gauge-stroke: 8px;
+  --sparkline-h: 72px;
+  --hand-card-w: 64px;  --hand-card-h: 80px;
+
+  /* Hierarchy: what gets the most visual weight */
+  --level-1-ring: var(--grad-border-hero);   /* arena */
+  --level-2-ring: var(--grad-border);        /* win probability */
+  --level-3-ring: var(--grad-border);        /* elixir, plays, latency */
+  --level-1-shadow: var(--shadow-hero);
+  --level-2-shadow: var(--shadow-e3);
+  --level-3-shadow: var(--shadow-e2);
+
+  /* ======================================================================
+     8b. COMPONENT TOKENS — arena, card, elixir
+     ====================================================================== */
+  --arena-tile-a:     #0b0d12;
+  --arena-tile-b:     #0e1117;
+  --arena-enemy-wash: rgba(255,111,97,0.05);
+  --arena-ally-wash:  rgba(133,118,255,0.055);
+  --arena-river-a:    rgba(94,176,255,0.26);
+  --arena-river-b:    rgba(94,176,255,0.06);
+  --arena-bridge-a:   #343746;
+  --arena-bridge-b:   #1f212b;
+  --arena-vignette:   inset 0 0 70px rgba(0,0,0,0.65);
+  --tower-body-a:     #222532;
+  --tower-body-b:     #11131a;
+  --tower-crown:      var(--gold-500);
+  --unit-shadow:      rgba(0,0,0,0.55);
+  --hp-track:         rgba(255,255,255,0.14);
+  --heat-blur:        0px;
+  --heat-opacity:     0.72;
+  --heat-cell-inset:  2px;
+  --heat-cell-radius: 3px;
+
+  --card-radius:        14px;
+  --card-aspect:        5 / 6;
+  --card-bg-a:          #1e1e25;
+  --card-bg-b:          #131317;
+  --card-art-h:         64%;
+  --card-lift:          -8px;
+  --card-dim:           0.55;
+  --card-locked-opacity:0.45;
+  --card-locked-filter: grayscale(0.85) brightness(0.8);
+  --card-ring-pick:     var(--violet-400);
+  --tint-tank:   var(--violet-500);
+  --tint-ranged: var(--mint-500);
+  --tint-giant:  var(--gold-500);
+  --tint-air:    var(--sky-500);
+  --tint-spell:  var(--magenta-400);
+  --drop-top:    #f6b4ff;
+  --drop-bottom: #a947c9;
+
+  --elixir-seg-h:      10px;
+  --elixir-seg-gap:    3px;
+  --elixir-seg-radius: 3px;
+  --elixir-track:      rgba(255,255,255,0.07);
+  --motion-card:       var(--dur-slow) var(--ease-emphasized);
+
+  /* ======================================================================
+     9. Z-INDEX · BREAKPOINTS · DENSITY
+     ====================================================================== */
+  --z-base: 0;  --z-board: 1;  --z-heatmap: 2;  --z-hud: 10;  --z-sticky: 100;
+  --z-toolbar: 200;  --z-dropdown: 300;  --z-modal: 400;  --z-toast: 500;
+  --bp-sm: 640px;  --bp-md: 900px;  --bp-lg: 1200px;  --bp-xl: 1600px;  --bp-2xl: 1920px;
+  --density: 1;                 /* [data-density="compact"] → 0.85 */
+
+  /* ======================================================================
+     10. MOTION
+     ====================================================================== */
+  --dur-instant: 80ms;  --dur-fast: 140ms;  --dur-base: 220ms;  --dur-slow: 360ms;
+  --dur-tick: 500ms;    --dur-slower: 800ms; --dur-slowest: 1200ms; --dur-loop: 2000ms;
+  --dur-intro: 900ms;
+
+  --ease-linear:     linear;
+  --ease-standard:   cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --ease-in-out:     cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-overshoot:  cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-data:       cubic-bezier(0.25, 0.8, 0.25, 1);
+  --ease-spring:     linear(0, 0.18 4%, 0.52 9%, 0.84 15%, 1.04 22%, 1.1 28%, 1.07 34%, 1.02 42%, 0.99 52%, 1 65%, 1);
+  --ease-settle:     cubic-bezier(0.22, 1, 0.36, 1);
+
+  --delay-none: 0ms;  --delay-short: 60ms;  --delay-medium: 120ms;  --delay-long: 240ms;
+  --stagger-tick: 12ms;  --stagger-row: 40ms;  --stagger-card: 80ms;
+  /* intro choreography: chrome → hero → primary → secondary */
+  --intro-1: 0ms;  --intro-2: 120ms;  --intro-3: 240ms;  --intro-4: 360ms;  --intro-5: 480ms;
+
+  --motion-winbar-duration: var(--dur-tick);   --motion-winbar-ease: var(--ease-data);
+  --motion-gauge-duration:  var(--dur-tick);   --motion-gauge-ease:  var(--ease-data);
+  --motion-heatmap-fade:    450ms;             --motion-heatmap-ease: var(--ease-standard);
+  --motion-chosen-pulse:    var(--dur-slower);
+  --motion-number-duration: var(--dur-base);   --motion-number-blur: var(--blur-text);
+  --motion-text-swap:       var(--dur-base);
+  --motion-list-reorder:    var(--dur-slow);   --motion-list-ease: var(--ease-emphasized);
+  --motion-dim-duration:    var(--dur-slow);
+  --motion-spark-draw:      var(--dur-tick);
+  --motion-sweep-duration:  var(--dur-slower);
+  --motion-panel-enter:     var(--dur-slow);
+  --motion-tab-switch:      var(--dur-base);
+  --motion-toggle-duration: var(--dur-base);
+  --motion-pulse-period:    var(--dur-loop);
+  --motion-shimmer-period:  1600ms;
+  --motion-flash-duration:  var(--dur-slower);
+  --motion-hover: var(--dur-fast);  --motion-press: var(--dur-instant);  --motion-toast: var(--dur-slow);
+  --motion-intro: var(--dur-intro);
+}
+
+[data-density="compact"] { --density: 0.85; --card-pad: var(--space-4); --card-pad-hero: var(--space-5); --pane-gap: var(--space-3); }
+
+/* ---------- 11. TYPE ROLE CLASSES (composed from the tokens above) ---------- */
+.t-hero    { font: var(--role-hero-fw) var(--role-hero-size)/var(--role-hero-lh) var(--font-ui); letter-spacing: var(--role-hero-ls); font-feature-settings: var(--feat-numeric); }
+.t-metric  { font: var(--role-metric-fw) var(--role-metric-size)/var(--role-metric-lh) var(--font-ui); letter-spacing: var(--role-metric-ls); font-feature-settings: var(--feat-numeric); }
+.t-title   { font: var(--role-title-fw) var(--role-title-size)/var(--role-title-lh) var(--font-ui); letter-spacing: var(--role-title-ls); font-feature-settings: var(--feat-ui); }
+.t-body    { font: var(--role-body-fw) var(--role-body-size)/var(--role-body-lh) var(--font-ui); letter-spacing: var(--role-body-ls); font-feature-settings: var(--feat-ui); }
+.t-label   { font: var(--role-label-fw) var(--role-label-size)/var(--role-label-lh) var(--font-ui); letter-spacing: var(--role-label-ls); font-feature-settings: var(--feat-ui); }
+.t-overline{ font: var(--role-overline-fw) var(--role-overline-size)/var(--role-overline-lh) var(--font-ui); letter-spacing: var(--role-overline-ls); text-transform: uppercase; font-feature-settings: var(--feat-caps); }
+.t-data    { font: var(--role-data-fw) var(--role-data-size)/var(--role-data-lh) var(--font-data); letter-spacing: var(--role-data-ls); font-variant-numeric: tabular-nums slashed-zero; }
+
+/* ---------- 12. KEYFRAMES ---------- */
+@keyframes kf-pulse   { 0%,100% { opacity:1; box-shadow:0 0 0 0 rgba(52,255,106,0.55);} 50% { opacity:.7; box-shadow:0 0 0 6px rgba(52,255,106,0);} }
+@keyframes kf-shimmer { 0% { background-position:-200% 0;} 100% { background-position:200% 0;} }
+@keyframes kf-rise    { from { opacity:0; transform:translateY(12px); filter:blur(6px);} to { opacity:1; transform:none; filter:blur(0);} }
+@keyframes kf-scale-in{ from { opacity:0; transform:scale(.96);} to { opacity:1; transform:none;} }
+@keyframes kf-blur-in { from { opacity:.3; filter:blur(var(--blur-text));} to { opacity:1; filter:blur(0);} }
+@keyframes kf-blur-out{ from { opacity:1; filter:blur(0);} to { opacity:0; filter:blur(var(--blur-text));} }
+@keyframes kf-flash   { from { background-color:var(--bg-pressed);} to { background-color:transparent;} }
+@keyframes kf-chosen  { 0% { box-shadow:0 0 0 0 rgba(255,255,255,.85);} 100% { box-shadow:0 0 0 9px rgba(255,255,255,0);} }
+@keyframes kf-sweep   { from { transform:translateX(100%);} to { transform:translateX(0);} }
+@keyframes kf-draw    { from { stroke-dashoffset:var(--len,400);} to { stroke-dashoffset:0;} }
+@keyframes kf-blink   { 0%,100% { opacity:1;} 50% { opacity:.25;} }
+@keyframes kf-glow-breathe { 0%,100% { opacity:.55;} 50% { opacity:1;} }
+
+/* ---------- 13. REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant:.01ms; --dur-fast:.01ms; --dur-base:.01ms; --dur-slow:.01ms; --dur-tick:.01ms;
+    --dur-slower:.01ms; --dur-slowest:.01ms; --dur-loop:.01ms; --dur-intro:.01ms;
+    --stagger-tick:0ms; --stagger-row:0ms; --stagger-card:0ms;
+    --intro-1:0ms; --intro-2:0ms; --intro-3:0ms; --intro-4:0ms; --intro-5:0ms;
+    --motion-heatmap-fade:.01ms; --motion-shimmer-period:.01ms; --blur-text:0px;
+  }
+}
