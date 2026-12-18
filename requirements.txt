@@ -9,5 +9,5 @@ Pillow==13.0.0
 pytest==9.2.0
 PyYAML==6.0.4
 royalesim==0.1.66
-torch==2.15.0+cpu
+torch==2.16.0+cpu
 websockets==17.4
